@@ -19,6 +19,9 @@ export default function Navbar() {
           <Link href="/eligibility" className="hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1">
             <Info className="h-4 w-4" /> Check Eligibility
           </Link>
+          <Link href="/checklist" className="hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1">
+            <CheckSquare className="h-4 w-4" /> Checklist
+          </Link>
           <Link href="/chat" className="hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1">
             <MessageCircle className="h-4 w-4" /> AI Assistant
           </Link>
