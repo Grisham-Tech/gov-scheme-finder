@@ -7,7 +7,7 @@ const genAI = new GoogleGenerativeAI(apiKey);
 
 export async function POST(request: Request) {
   try {
-    const { message, history = [] } = await request.json();
+    const { message, history = [], language = 'English', image } = await request.json();
 
     if (!message) {
       return NextResponse.json({ error: 'Message is required' }, { status: 400 });
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       contextPrompt += "However, there was an issue retrieving the local schemes from the database, so rely on your general knowledge.";
     }
 
-    contextPrompt += "\nWhen answering the user, be concise, simple, and reference the above schemes where applicable. Format your responses clearly.\n";
+    contextPrompt += `\nWhen answering the user, be concise, simple, and reference the above schemes where applicable. Format your responses clearly. IMPORTANT: You MUST strictly reply in the following language: ${language}.\n`;
 
     // 2. Initialize the Gemini model
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
@@ -51,8 +51,22 @@ export async function POST(request: Request) {
       ],
     });
 
+    let userMessageContent: any[] = [{ text: message }];
+
+    if (image) {
+      const base64Data = image.split(',')[1];
+      const mimeType = image.split(';')[0].split(':')[1];
+      
+      userMessageContent.push({
+        inlineData: {
+          data: base64Data,
+          mimeType: mimeType
+        }
+      });
+    }
+
     // 4. Send the user's message
-    const result = await chat.sendMessage(message);
+    const result = await chat.sendMessage(userMessageContent);
     const response = await result.response;
     const text = response.text();
 

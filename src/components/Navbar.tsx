@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Search, Info, CheckSquare, MessageCircle } from 'lucide-react';
+import { Search, Info, CheckSquare, MessageCircle, Calculator, Bookmark } from 'lucide-react';
 
 export default function Navbar() {
   return (
@@ -22,8 +22,14 @@ export default function Navbar() {
           <Link href="/checklist" className="hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1">
             <CheckSquare className="h-4 w-4" /> Checklist
           </Link>
+          <Link href="/saved" className="hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1">
+            <Bookmark className="h-4 w-4" /> Saved
+          </Link>
           <Link href="/chat" className="hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1">
             <MessageCircle className="h-4 w-4" /> AI Assistant
+          </Link>
+          <Link href="/calculator" className="hover:text-zinc-900 dark:hover:text-white transition-colors flex items-center gap-1">
+            <Calculator className="h-4 w-4" /> Calculator
           </Link>
         </div>
       </div>
