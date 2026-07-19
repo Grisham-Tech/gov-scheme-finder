@@ -22,7 +22,6 @@ export default function Chatbot() {
       reader.readAsDataURL(file);
     }
   };
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -57,8 +56,8 @@ export default function Chatbot() {
       });
       
       const data = await res.json();
-      setMessages([...newMessages, { role: 'model', text: data.text || "Sorry, I couldn't process that." }]);
-    } catch (error) {
+      setMessages([...newMessages, { role: 'model', text: data.text || `Error: ${data.error || "I couldn't process that."}` }]);
+    } catch (error: any) {
       console.error('Chat error:', error);
       setMessages([...newMessages, { role: 'model', text: "Error connecting to AI. Please try again later." }]);
     } finally {

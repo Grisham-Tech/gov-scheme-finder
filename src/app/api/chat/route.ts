@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     contextPrompt += `\nWhen answering the user, be concise, simple, and reference the above schemes where applicable. Format your responses clearly. IMPORTANT: You MUST strictly reply in the following language: ${language}.\n`;
 
     // 2. Initialize the Gemini model
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash" });
 
     // 3. Start a chat session with history (optional) and the system prompt injected in the first message
     const chat = model.startChat({
@@ -43,11 +43,13 @@ export async function POST(request: Request) {
           role: "model",
           parts: [{ text: "Understood. I am ready to assist citizens in finding the right government schemes." }],
         },
-        // We can spread previous chat history here if we want memory
-        ...history.map((msg: any) => ({
-          role: msg.role === 'user' ? 'user' : 'model',
-          parts: [{ text: msg.text }],
-        }))
+        // We filter out the first initial greeting message to prevent Gemini's alternating roles error (model -> model)
+        ...history
+          .filter((msg: any, index: number) => !(index === 0 && msg.role === 'model'))
+          .map((msg: any) => ({
+            role: msg.role === 'user' ? 'user' : 'model',
+            parts: [{ text: msg.text }],
+          }))
       ],
     });
 
@@ -74,6 +76,6 @@ export async function POST(request: Request) {
 
   } catch (err: any) {
     console.error('Chat API Error:', err);
-    return NextResponse.json({ error: 'Failed to generate response' }, { status: 500 });
+    return NextResponse.json({ error: err.message || 'Failed to generate response' }, { status: 500 });
   }
 }
