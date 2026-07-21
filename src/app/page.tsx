@@ -1,94 +1,64 @@
-"use client";
+import { SchemesDashboard } from "@/components/SchemesDashboard";
+import Link from "next/link";
+import { ArrowRight, Sparkles, ShieldCheck } from "lucide-react";
 
-import { useState, useEffect } from 'react';
-import SchemeCard from '@/components/SchemeCard';
-import { Search, Loader2 } from 'lucide-react';
-
-export default function Dashboard() {
-  const [schemes, setSchemes] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [category, setCategory] = useState('All');
-
-  useEffect(() => {
-    const fetchSchemes = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`/api/schemes?category=${category}&search=${searchQuery}`);
-        const data = await res.json();
-        setSchemes(data.schemes || []);
-      } catch (err) {
-        console.error('Failed to fetch schemes', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Debounce search slightly
-    const timeoutId = setTimeout(() => {
-      fetchSchemes();
-    }, 300);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchQuery, category]);
-
-  const categories = ['All', 'Agriculture', 'Business & Finance', 'Education', 'Healthcare', 'Housing', 'Women & Children'];
-
+export default function Page() {
   return (
-    <div className="flex flex-col flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header & Search */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Scheme Directory
-          </h1>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1">
-            Browse all available government schemes and programs.
-          </p>
-        </div>
+    <div className="flex flex-col min-h-screen">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-white dark:bg-zinc-950 pt-16 md:pt-24 pb-20 md:pb-32">
+        {/* Background decorative elements */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl h-[400px] bg-emerald-500/20 blur-[120px] rounded-full pointer-events-none"></div>
         
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-            <input
-              type="text"
-              placeholder="Search schemes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2 w-full sm:w-64 rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+          
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-6 leading-tight">
+            Find the Government Benefits <br className="hidden md:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">You Qualify For.</span>
+          </h1>
+          
+          <p className="mx-auto max-w-2xl text-lg md:text-xl text-zinc-600 dark:text-zinc-400 mb-10 leading-relaxed">
+            Stop digging through endless PDFs and confusing portals. Upload your ID securely and let our AI instantly match you with scholarships, loans, and financial aid.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link 
+              href="/eligibility" 
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-bold text-lg transition-all shadow-xl shadow-emerald-600/25 hover:shadow-emerald-600/40 hover:-translate-y-1"
+            >
+              Scan My ID to Match
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+            <a 
+              href="#schemes" 
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-900 dark:text-white px-8 py-4 rounded-2xl font-bold text-lg border border-zinc-200 dark:border-zinc-800 transition-all hover:-translate-y-1 shadow-sm"
+            >
+              Browse Directory
+            </a>
           </div>
           
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="px-4 py-2 rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900/50 px-3 py-1.5 rounded-lg border border-zinc-100 dark:border-zinc-800">
+              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              100% Secure & Private
+            </div>
+            <div className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900/50 px-3 py-1.5 rounded-lg border border-zinc-100 dark:border-zinc-800">
+              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              Updated for 2026
+            </div>
+            <div className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-900/50 px-3 py-1.5 rounded-lg border border-zinc-100 dark:border-zinc-800">
+              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              Zero Data Retention
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Grid */}
-      {loading ? (
-        <div className="flex justify-center items-center py-24">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-        </div>
-      ) : schemes.length === 0 ? (
-        <div className="flex flex-col justify-center items-center py-24 text-zinc-500">
-          <Search className="h-12 w-12 mb-4 text-zinc-300 dark:text-zinc-700" />
-          <p className="text-lg font-medium">No schemes found</p>
-          <p className="text-sm">Try adjusting your filters or search query.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {schemes.map((scheme) => (
-            <SchemeCard key={scheme.id} scheme={scheme} />
-          ))}
-        </div>
-      )}
+      {/* Schemes Directory Section */}
+      <section id="schemes" className="flex-1 bg-zinc-50/50 dark:bg-zinc-950/20 border-t border-zinc-100 dark:border-zinc-900 py-8">
+        <SchemesDashboard />
+      </section>
     </div>
   );
 }
