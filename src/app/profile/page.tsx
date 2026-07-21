@@ -56,7 +56,7 @@ export default function ProfilePage() {
           Please log in or create an account to view and manage your profile, saved schemes, and eligibility criteria.
         </p>
         <button 
-          onClick={() => document.querySelector('button[aria-label="Log In"]')?.click()}
+          onClick={() => (document.querySelector('button[aria-label="Log In"]') as HTMLElement)?.click()}
           className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-8 py-3.5 text-base font-bold text-white shadow-lg hover:bg-emerald-700 transition-all hover:scale-105"
         >
           <LogIn className="h-5 w-5" /> Log In to Continue
