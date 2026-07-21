@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { Search, Info, CheckSquare, MessageCircle, Calculator, Bookmark, LogIn, User, Moon, Sun, Settings, LogOut, Globe } from 'lucide-react';
+import { Search, Info, CheckSquare, MessageCircle, Calculator, Bookmark, LogIn, User, Moon, Sun, Settings, LogOut, Globe, Menu, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { SettingsModal } from './SettingsModal';
@@ -14,6 +14,7 @@ export default function Navbar() {
   const [authOpen, setAuthOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -167,8 +168,101 @@ export default function Navbar() {
                 </button>
               )}
             </div>
+            </div>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <div className="flex lg:hidden items-center gap-3">
+            {user ? (
+               <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 font-bold dark:bg-emerald-900/30 dark:text-emerald-500">
+                 {(user.user_metadata?.full_name || user.email)?.charAt(0).toUpperCase() || 'U'}
+               </Link>
+            ) : (
+               <button 
+                  onClick={() => { setAuthOpen(true); setMobileMenuOpen(false); }}
+                  className="flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>Log In</span>
+                </button>
+            )}
+            <button 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-1 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-colors"
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-4 shadow-2xl">
+            <div className="space-y-1">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                const isActive = pathname === link.href;
+                return (
+                  <Link 
+                    key={link.href}
+                    href={link.href} 
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
+                      isActive ? "text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-900/20" : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" /> 
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+            
+            <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 mt-4 flex items-center justify-between px-3">
+               <div className="flex items-center bg-zinc-100 dark:bg-zinc-800/50 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-lg px-3 py-2 cursor-pointer transition-colors">
+                <Globe className="h-4 w-4 text-zinc-500 dark:text-zinc-400 mr-2" />
+                <select 
+                  onChange={handleLanguageChange}
+                  className="bg-transparent text-sm font-medium text-zinc-700 dark:text-zinc-200 outline-none appearance-none cursor-pointer pr-2"
+                  defaultValue="en"
+                >
+                  <option value="en">EN</option>
+                  <option value="hi">HI</option>
+                  <option value="mr">MR</option>
+                  <option value="bn">BN</option>
+                  <option value="te">TE</option>
+                  <option value="ta">TA</option>
+                </select>
+              </div>
+              
+              {mounted && (
+                <button
+                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  className="px-3 py-2 rounded-lg text-zinc-600 dark:text-zinc-300 font-medium text-sm bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800/50 dark:hover:bg-zinc-800 transition-colors flex items-center gap-2"
+                >
+                  {theme === 'dark' ? <><Sun className="h-4 w-4" /> Light Mode</> : <><Moon className="h-4 w-4" /> Dark Mode</>}
+                </button>
+              )}
+            </div>
+
+            {user && (
+              <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 mt-4 space-y-1">
+                 <button 
+                    onClick={() => { setSettingsOpen(true); setMobileMenuOpen(false); }}
+                    className="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+                  >
+                    <Settings className="h-5 w-5" /> Settings
+                  </button>
+                  <button 
+                    onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
+                    className="w-full flex items-center gap-3 px-3 py-3 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                  >
+                    <LogOut className="h-5 w-5" /> Log out
+                  </button>
+              </div>
+            )}
+          </div>
+        )}
       </nav>
 
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} user={user} />
